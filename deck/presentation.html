@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>PM-Kusum Solar Pump Portal · Indian Bank × UP Agriculture</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#002E8B; --brand-blue:#006CED; --brand-sky:#0B8BFF;
+    --accent:#FF8800; --ib-yellow:#FFCC00; --upagri:#0F7A2E;
+    --ink:#101828; --muted:#475467; --subtle:#667085;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0b1020;color:var(--ink);font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif}
+  .deck{width:100vw;height:100vh;overflow:hidden;position:relative}
+  /* Each slide is a strict flex column. The body area flex-grows; it has min-height:0
+     so its children (screenshots / SVG) can shrink to fit. No content overlap. */
+  .slide{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    background:#fff;
+    padding:32px 48px 56px 48px;   /* bottom padding leaves room for slide-num + nav */
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .slide.active{display:flex}
+  .slide-num{position:absolute;bottom:14px;right:24px;font-size:11px;color:var(--subtle);font-variant-numeric:tabular-nums;z-index:2}
+  .brand-bar{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--brand) 0%,var(--brand-blue) 60%,var(--accent) 100%)}
+  .gold-rule{height:2px;background:linear-gradient(90deg,transparent,var(--ib-yellow),transparent);margin:6px 0 0 0;flex:0 0 auto}
+  header.deck-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0;flex:0 0 auto}
+  header.deck-header .scheme{text-align:center;flex:1}
+  header.deck-header .scheme b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+  header.deck-header .scheme span{color:var(--muted);font-size:12px}
+  header.deck-header img{height:38px;width:auto;object-fit:contain}
+  h1.title{font-size:44px;font-weight:700;line-height:1.1;margin:0;color:var(--brand);letter-spacing:-0.02em}
+  h2{font-size:26px;font-weight:600;margin:0 0 6px 0;color:var(--brand);letter-spacing:-0.01em;flex:0 0 auto}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 14px 0;flex:0 0 auto}
+  .lede{font-size:18px;line-height:1.55;color:var(--ink);max-width:880px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+  .pill.accent{background:var(--accent)}
+  .pill.green{background:var(--upagri)}
+  .grid{display:grid;gap:12px}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  .card{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(16,24,40,0.06)}
+  .card.tinted{background:#F4F7FB;border-color:#D8E1F0}
+  .card .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--brand)}
+  .card .v{font-size:15px;font-weight:600;margin-top:4px;color:var(--ink);line-height:1.3}
+  .card .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .kpi{background:#fff;border-radius:10px;border:1px solid #e4e7ec;overflow:hidden}
+  .kpi .strip{height:6px;background:var(--brand)}
+  .kpi.accent .strip{background:var(--accent)}
+  .kpi.green .strip{background:var(--upagri)}
+  .kpi.yellow .strip{background:var(--ib-yellow)}
+  .kpi .body{padding:10px 12px}
+  .kpi .label{font-size:9px;text-transform:uppercase;font-weight:700;color:var(--muted);letter-spacing:0.06em}
+  .kpi .num{font-size:24px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:4px}
+
+  /* Body area that flex-grows inside each slide */
+  .body-area{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+
+  /* PG screenshot row: mobile portrait phones in a horizontal lineup */
+  .phones{display:flex;gap:18px;flex:1 1 auto;min-height:0;align-items:stretch;justify-content:center;padding:6px 0}
+  .phones .phone{flex:0 1 280px;display:flex;flex-direction:column;background:#0b1020;border-radius:22px;padding:10px;box-shadow:0 8px 24px rgba(0,46,139,0.25);border:2px solid #0b1020;min-height:0}
+  .phones .phone .cap{color:#fff;font-size:11px;text-align:center;padding:4px 4px 8px 4px;letter-spacing:0.02em}
+  .phones .phone .cap b{display:block;color:#FFCC00;font-weight:600}
+  .phones .phone .pic{flex:1 1 auto;min-height:0;background:#fff;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .phones .phone .pic img{width:100%;height:100%;object-fit:contain;display:block}
+
+  /* PG hero — one large mobile screen with side text */
+  .phone-hero{display:flex !important;flex-direction:row !important;gap:24px;flex:1 1 auto;min-height:0;align-items:stretch}
+  .phone-hero .hero-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .phone-hero .hero-phone{flex:0 0 320px;background:#0b1020;border-radius:24px;padding:12px;box-shadow:0 10px 32px rgba(0,46,139,0.30);display:flex;flex-direction:column;min-height:0}
+  .phone-hero .hero-phone .pic{flex:1 1 auto;min-height:0;background:#fff;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .phone-hero .hero-phone .pic img{width:100%;height:100%;object-fit:contain;display:block}
+
+  /* Storyboard of small thumbnails */
+  .storyboard{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1 1 auto;min-height:0}
+  .storyboard .step{display:flex;flex-direction:column;background:#F4F7FB;border:1px solid #e4e7ec;border-radius:8px;overflow:hidden;min-height:0}
+  .storyboard .step .num{background:var(--brand);color:#fff;font-size:10px;font-weight:700;letter-spacing:0.08em;padding:4px 8px;text-transform:uppercase;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .storyboard .step .num span{background:#fff;color:var(--brand);height:18px;width:18px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+  .storyboard .step .cap{padding:6px 10px 0;flex:0 0 auto}
+  .storyboard .step .cap b{display:block;color:var(--ink);font-size:12px}
+  .storyboard .step .cap span{display:block;color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.4}
+  .storyboard .step .pic{flex:1 1 auto;min-height:0;padding:8px;display:flex;align-items:center;justify-content:center}
+  .storyboard .step .pic img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 2px 8px rgba(16,24,40,0.12);border-radius:4px}
+
+  /* Screenshot slides: two-column with shrinkable image */
+  .shot-frame{display:flex;gap:16px;flex:1 1 auto;min-height:0;align-items:stretch}
+  .shot-frame .shot-side{flex:0 0 300px;display:flex;flex-direction:column;min-height:0}
+  .shot-frame .shot-side h3{font-size:16px;color:var(--brand);margin:0 0 6px 0}
+  .shot-frame .shot-side ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.6}
+  .shot-frame .shot-side li{margin-bottom:4px}
+  .shot-frame .shot-side li b{color:var(--ink);font-weight:600}
+  .shot-frame .shot-img{flex:1 1 auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB;border-radius:10px;border:1px solid #e4e7ec;overflow:hidden;padding:10px}
+  .shot-frame .shot-img img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;box-shadow:0 4px 16px rgba(16,24,40,0.14);border-radius:6px}
+  .nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(17,24,39,0.92);color:#fff;padding:5px 12px;border-radius:999px;font-size:11px;font-family:JetBrains Mono,monospace;backdrop-filter:blur(6px);z-index:1000}
+  .nav button{background:transparent;border:0;color:#fff;cursor:pointer;font-size:14px;padding:4px 10px;border-radius:8px}
+  .nav button:hover{background:rgba(255,255,255,0.15)}
+  .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 24px;margin-top:18px;font-size:14px}
+  .toc a{color:var(--brand);text-decoration:none;cursor:pointer}
+  .toc a:hover{text-decoration:underline}
+  table.demo{width:100%;border-collapse:collapse;font-size:12px}
+  table.demo th{text-align:left;background:#F4F7FB;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:0.04em;padding:7px 10px;border-bottom:1px solid #e4e7ec}
+  table.demo td{padding:7px 10px;border-bottom:1px solid #f2f4f7;vertical-align:middle}
+  .mono{font-family:JetBrains Mono,monospace;font-variant-numeric:tabular-nums;color:var(--brand);font-weight:600}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+  .badge.token{background:#FFF3E5;color:#E07700}
+  .badge.selected{background:#E7F6EC;color:var(--upagri)}
+  .badge.balance{background:#E0F2FE;color:#0369A1}
+  .badge.installed{background:var(--upagri);color:#fff}
+  .badge.new{background:#F3F4F6;color:var(--muted)}
+  /* Flow diagram */
+  .flow{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;padding:4px}
+  .flow svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+  /* Title slide */
+  .slide.hero{justify-content:flex-start;align-items:stretch;background:
+    radial-gradient(ellipse at top right, rgba(255,136,0,0.15), transparent 50%),
+    radial-gradient(ellipse at bottom left, rgba(0,46,139,0.20), transparent 55%),
+    linear-gradient(135deg,#fff 0%, #F4F7FB 100%)}
+  .slide.hero h1.title{font-size:56px;color:var(--brand);margin-top:24px}
+  .slide.hero .pill{font-size:12px}
+  .slide.hero .lede{font-size:18px;color:var(--muted);margin-top:10px}
+  .stack{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink);line-height:1.5}
+  .check{color:var(--upagri);font-weight:700;margin-right:6px}
+  .keyfeat{display:flex;gap:10px;align-items:flex-start}
+  .keyfeat .icon{flex:0 0 36px;height:36px;border-radius:8px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .keyfeat .icon.accent{background:var(--accent)}
+  .keyfeat .icon.green{background:var(--upagri)}
+  .small{font-size:12px;color:var(--subtle)}
+  @media print {
+    body{background:#fff}
+    .deck{height:auto;overflow:visible}
+    .slide{display:flex !important;position:relative;width:100%;height:auto;min-height:100vh;page-break-after:always;box-shadow:none;padding:32px 48px}
+    .nav,.toc-back{display:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- =================== 1 TITLE =================== -->
+  <section class="slide hero active" data-slide="1">
+    <div class="brand-bar"></div>
+    <header class="deck-header">
+      <img src="../public/logos/indian-bank.png" alt="Indian Bank">
+      <div class="scheme"><b>PM-Kusum Solar Pump Scheme</b><span>पी.एम. कुसुम योजना</span></div>
+      <img src="../public/logos/up-agri.png" alt="UP Agriculture">
+    </header>
+    <div class="gold-rule"></div>
+    <div class="body-area" style="justify-content:center;gap:20px">
+      <div>
+        <span class="pill accent">Co-branded · Indian Bank × UP Agriculture</span>
+        <h1 class="title">PM-Kusum Solar Pump Portal</h1>
+        <p class="lede" style="margin-top:8px">A working prototype of an end-to-end digital platform for the PM-Kusum Solar Pump scheme — apply, pay, monitor, refund, install.</p>
+      </div>
+      <div class="grid cols-4" style="gap:12px">
+        <div class="card"><div class="k">Surfaces</div><div class="v">3 · Farmer · Officer · Mobile PWA</div></div>
+        <div class="card"><div class="k">Languages</div><div class="v">हिंदी (default) + English</div></div>
+        <div class="card"><div class="k">Payments</div><div class="v">SabPaisa PG (sandbox-ready)</div></div>
+        <div class="card"><div class="k">Real-time</div><div class="v">Officer SSE live ticker</div></div>
+      </div>
+    </div>
+    <div class="slide-num">1 / 18</div>
+  </section>
+
+  <!-- =================== 2 OVERVIEW =================== -->
+  <section class="slide" data-slide="2">
+    <div class="brand-bar"></div>
+    <h2>Executive Summary</h2>
+    <p class="sub">Three integrated surfaces, one database, one real-time event stream.</p>
+    <div class="body-area">
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="pill green">A · Farmer Web</div>
+          <h3 style="margin:10px 0 4px 0;font-size:17px">Apply · Pay · Track</h3>
+          <p style="color:var(--muted);font-size:12px;line-height:1.55;margin:0">Hindi-first, mobile-responsive. OTP login, pump selection, token + balance payment (Card / NB / UPI / NEFT / RTGS / Cash Challan), printable Indian Bank challan.</p>
+        </div>
+        <div class="card">
+          <div class="pill">B · Officer Web</div>
+          <h3 style="margin:10px 0 4px 0;font-size:17px">Monitor · Approve · Refund</h3>
+          <p style="color:var(--muted);font-size:12px;line-height:1.55;margin:0">13-tile State KPI dashboard, district / block drill, farmer register with Select/Reject, batch refund processing, 5 CSV exports, live SSE event stream.</p>
+        </div>
+        <div class="card">
+          <div class="pill accent">C · Officer Mobile (PWA)</div>
+          <h3 style="margin:10px 0 4px 0;font-size:17px">Field Lookup</h3>
+          <p style="color:var(--muted);font-size:12px;line-height:1.55;margin:0">Today's summary, farmer search by ID / mobile, district browse, live notification feed, "Add to Home Screen" install prompt.</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px;margin:6px 0 6px 0;color:var(--brand)">Key numbers (seed)</h3>
+      <div class="grid cols-4">
+        <div class="kpi"><div class="strip"></div><div class="body"><div class="label">Districts</div><div class="num">75</div></div></div>
+        <div class="kpi accent"><div class="strip"></div><div class="body"><div class="label">FY 24-25 Target</div><div class="num">53,250</div></div></div>
+        <div class="kpi green"><div class="strip"></div><div class="body"><div class="label">Seed Farmers</div><div class="num">2,205</div></div></div>
+        <div class="kpi yellow"><div class="strip"></div><div class="body"><div class="label">Pump SKUs</div><div class="num">9</div></div></div>
+      </div>
+    </div>
+    <div class="slide-num">2 / 18</div>
+  </section>
+
+  <!-- =================== 3 OFFICIAL FLOW DIAGRAM (provided artwork) =================== -->
+  <section class="slide" data-slide="3">
+    <div class="brand-bar"></div>
+    <h2>Official Process Flow · UP PM-Kusum Yojna</h2>
+    <p class="sub">As specified by the Agriculture Directorate, Government of Uttar Pradesh — every step captures back to the SabPaisa-powered dashboard.</p>
+    <div class="body-area" style="background:#FAFAFB;border:1px solid #e4e7ec;border-radius:10px;padding:14px">
+      <img src="screenshots/00-official-flow.png" alt="Official UP PM-Kusum Yojna flow chart"
+           style="display:block;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain"/>
+    </div>
+    <div class="slide-num">3 / 18</div>
+  </section>
+
+  <!-- =================== 4 END-TO-END FLOW DIAGRAM =================== -->
+  <section class="slide" data-slide="4">
+    <div class="brand-bar"></div>
+    <h2>End-to-End Flow Diagram</h2>
+    <p class="sub">Farmer applies → Officer approves → Balance paid → Pump installed. Every event captures to the dashboard in real time.</p>
+    <div class="flow">
+      <svg viewBox="0 0 1280 640" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#475467"/>
+          </marker>
+          <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#FF8800"/>
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#0F7A2E"/>
+          </marker>
+          <linearGradient id="ggrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#002E8B"/><stop offset="1" stop-color="#006CED"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Lanes -->
+        <rect x="0"   y="0"   width="1280" height="160" fill="#E7F6EC"/>
+        <rect x="0"   y="160" width="1280" height="200" fill="#F4F7FB"/>
+        <rect x="0"   y="360" width="1280" height="160" fill="#FFF3E5"/>
+        <rect x="0"   y="520" width="1280" height="120" fill="#F2F4F7"/>
+        <text x="20" y="28"  font-family="Inter" font-size="14" font-weight="700" fill="#0F7A2E">FARMER</text>
+        <text x="20" y="184" font-family="Inter" font-size="14" font-weight="700" fill="#002E8B">SYSTEM (App + DB + SSE)</text>
+        <text x="20" y="384" font-family="Inter" font-size="14" font-weight="700" fill="#E07700">PAYMENT GATEWAY (SabPaisa)</text>
+        <text x="20" y="544" font-family="Inter" font-size="14" font-weight="700" fill="#475467">OFFICER</text>
+
+        <!-- Farmer steps -->
+        <g font-family="Inter" font-size="14" fill="#101828">
+          <rect x="40"   y="60" width="160" height="80" rx="10" fill="#fff" stroke="#0F7A2E"/>
+          <text x="120" y="90"  text-anchor="middle" font-weight="600">Apply</text>
+          <text x="120" y="110" text-anchor="middle" font-size="12" fill="#475467">Mobile + OTP</text>
+          <text x="120" y="126" text-anchor="middle" font-size="12" fill="#475467">Farmer ID lookup</text>
+
+          <rect x="240"  y="60" width="160" height="80" rx="10" fill="#fff" stroke="#0F7A2E"/>
+          <text x="320" y="90"  text-anchor="middle" font-weight="600">Pick Pump</text>
+          <text x="320" y="110" text-anchor="middle" font-size="12" fill="#475467">Declaration + SKU</text>
+          <text x="320" y="126" text-anchor="middle" font-size="12" fill="#475467">Token shown</text>
+
+          <rect x="440"  y="60" width="180" height="80" rx="10" fill="#fff" stroke="#0F7A2E"/>
+          <text x="530" y="90"  text-anchor="middle" font-weight="600">Pay Token (AGDRE3)</text>
+          <text x="530" y="110" text-anchor="middle" font-size="12" fill="#475467">₹3k – ₹12.5k</text>
+          <text x="530" y="126" text-anchor="middle" font-size="12" fill="#475467">Card / UPI / NB</text>
+
+          <rect x="900"  y="60" width="180" height="80" rx="10" fill="#fff" stroke="#0F7A2E"/>
+          <text x="990" y="90"  text-anchor="middle" font-weight="600">Pay Balance (AGDRE4)</text>
+          <text x="990" y="110" text-anchor="middle" font-size="12" fill="#475467">₹45k – ₹2.25L</text>
+          <text x="990" y="126" text-anchor="middle" font-size="12" fill="#475467">incl. Cash Challan</text>
+
+          <rect x="1100" y="60" width="160" height="80" rx="10" fill="#fff" stroke="#0F7A2E"/>
+          <text x="1180" y="90" text-anchor="middle" font-weight="600">Track Status</text>
+          <text x="1180" y="110" text-anchor="middle" font-size="12" fill="#475467">SMS + portal</text>
+        </g>
+
+        <!-- System lane -->
+        <g font-family="Inter" font-size="14" fill="#101828">
+          <rect x="100"  y="200" width="220" height="120" rx="10" fill="url(#ggrad)"/>
+          <text x="210" y="234" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">Booking Created</text>
+          <text x="210" y="258" text-anchor="middle" fill="#fff" font-size="12">status = INITIATED</text>
+          <text x="210" y="278" text-anchor="middle" fill="#fff" font-size="12">Transaction PENDING</text>
+          <text x="210" y="298" text-anchor="middle" fill="#fff" font-size="12">SSE event broadcast</text>
+
+          <rect x="440"  y="200" width="220" height="120" rx="10" fill="url(#ggrad)"/>
+          <text x="550" y="234" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">Token Webhook</text>
+          <text x="550" y="258" text-anchor="middle" fill="#fff" font-size="12">HMAC verified</text>
+          <text x="550" y="278" text-anchor="middle" fill="#fff" font-size="12">status = TOKEN_PAID</text>
+          <text x="550" y="298" text-anchor="middle" fill="#fff" font-size="12">SMS + SSE fire</text>
+
+          <rect x="900"  y="200" width="220" height="120" rx="10" fill="url(#ggrad)"/>
+          <text x="1010" y="234" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">Balance Webhook</text>
+          <text x="1010" y="258" text-anchor="middle" fill="#fff" font-size="12">status = BALANCE_PAID</text>
+          <text x="1010" y="278" text-anchor="middle" fill="#fff" font-size="12">Idempotent on txnId</text>
+          <text x="1010" y="298" text-anchor="middle" fill="#fff" font-size="12">Dashboard tile ticks</text>
+        </g>
+
+        <!-- PG lane -->
+        <g font-family="Inter" font-size="14" fill="#101828">
+          <rect x="440"  y="400" width="220" height="100" rx="10" fill="#fff" stroke="#FF8800" stroke-width="2"/>
+          <text x="550" y="430" text-anchor="middle" font-weight="700" fill="#E07700">SabPaisa Checkout</text>
+          <text x="550" y="452" text-anchor="middle" font-size="12" fill="#475467">AES-256-GCM + HMAC-SHA-384</text>
+          <text x="550" y="470" text-anchor="middle" font-size="12" fill="#475467">stage-securepay.sabpaisa.in</text>
+          <text x="550" y="486" text-anchor="middle" font-size="12" fill="#475467">encData hex payload</text>
+
+          <rect x="900"  y="400" width="220" height="100" rx="10" fill="#fff" stroke="#FF8800" stroke-width="2"/>
+          <text x="1010" y="430" text-anchor="middle" font-weight="700" fill="#E07700">SabPaisa Checkout</text>
+          <text x="1010" y="452" text-anchor="middle" font-size="12" fill="#475467">incl. Cash Challan mode</text>
+          <text x="1010" y="470" text-anchor="middle" font-size="12" fill="#475467">Indian Bank branch deposit</text>
+        </g>
+
+        <!-- Officer lane -->
+        <g font-family="Inter" font-size="14" fill="#101828">
+          <rect x="660"  y="540" width="220" height="80" rx="10" fill="#fff" stroke="#475467"/>
+          <text x="770" y="568" text-anchor="middle" font-weight="700">Officer Approval</text>
+          <text x="770" y="588" text-anchor="middle" font-size="12" fill="#475467">Farmer Register → Select / Reject</text>
+          <text x="770" y="606" text-anchor="middle" font-size="12" fill="#475467">selectionStatus updated</text>
+
+          <rect x="1100" y="540" width="160" height="80" rx="10" fill="#fff" stroke="#475467"/>
+          <text x="1180" y="568" text-anchor="middle" font-weight="700">DD + Company</text>
+          <text x="1180" y="588" text-anchor="middle" font-size="12" fill="#475467">Verification</text>
+          <text x="1180" y="606" text-anchor="middle" font-size="12" fill="#475467">Pump Installed</text>
+        </g>
+
+        <!-- Arrows: Farmer journey -->
+        <line x1="200" y1="100" x2="240" y2="100" stroke="#0F7A2E" stroke-width="2" marker-end="url(#arrow-green)"/>
+        <line x1="400" y1="100" x2="440" y2="100" stroke="#0F7A2E" stroke-width="2" marker-end="url(#arrow-green)"/>
+        <!-- Token to PG -->
+        <line x1="530" y1="140" x2="530" y2="200" stroke="#475467" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <line x1="550" y1="320" x2="550" y2="400" stroke="#FF8800" stroke-width="2" marker-end="url(#arrow-orange)"/>
+        <line x1="550" y1="500" x2="550" y2="540" stroke="#FF8800" stroke-width="2" marker-end="url(#arrow-orange)"/>
+        <line x1="660" y1="540" x2="660" y2="320" stroke="#475467" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <!-- Officer approval to farmer -->
+        <line x1="770" y1="540" x2="770" y2="100" stroke="#475467" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="780" y="320" font-family="Inter" font-size="11" fill="#475467">approve / reject</text>
+        <!-- Farmer to balance -->
+        <line x1="880" y1="100" x2="900" y2="100" stroke="#0F7A2E" stroke-width="2" marker-end="url(#arrow-green)"/>
+        <!-- Balance to PG -->
+        <line x1="990" y1="140" x2="990" y2="200" stroke="#475467" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <line x1="1010" y1="320" x2="1010" y2="400" stroke="#FF8800" stroke-width="2" marker-end="url(#arrow-orange)"/>
+        <line x1="1010" y1="500" x2="1180" y2="540" stroke="#FF8800" stroke-width="2" marker-end="url(#arrow-orange)"/>
+        <!-- Status -->
+        <line x1="1080" y1="100" x2="1100" y2="100" stroke="#0F7A2E" stroke-width="2" marker-end="url(#arrow-green)"/>
+        <line x1="1180" y1="540" x2="1180" y2="140" stroke="#475467" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Legend in empty top-area between Token and Balance boxes -->
+        <g transform="translate(670,30)" font-family="Inter" font-size="11" fill="#101828">
+          <rect x="-6" y="-12" width="180" height="68" rx="6" fill="#fff" stroke="#e4e7ec"/>
+          <rect x="0" y="0" width="14" height="6" fill="#0F7A2E"/>
+          <text x="20" y="6">Farmer action</text>
+          <rect x="0" y="18" width="14" height="6" fill="#FF8800"/>
+          <text x="20" y="24">PG round-trip</text>
+          <rect x="0" y="36" width="14" height="6" fill="#475467"/>
+          <text x="20" y="42">System / dashboard</text>
+        </g>
+      </svg>
+    </div>
+    <div class="slide-num">4 / 18</div>
+  </section>
+
+  <!-- =================== 5 FARMER LOGINS TABLE =================== -->
+  <section class="slide" data-slide="5">
+    <div class="brand-bar"></div>
+    <h2>Demo Farmer Logins</h2>
+    <p class="sub">Five named farmers, each pre-seeded at a different lifecycle stage. OTP for all: <code>123456</code> (any 6-digit accepted).</p>
+    <div class="body-area">
+      <div class="card" style="padding:0;overflow:hidden;flex:0 0 auto">
+        <table class="demo">
+          <thead><tr><th>Mobile</th><th>Farmer ID</th><th>Name</th><th>District</th><th>Village</th><th>Stage</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">9999900000</td><td class="mono">1111000011</td><td>रमेश यादव</td><td>Varanasi</td><td>रामनगर</td><td><span class="badge new">NEW · no bookings</span></td></tr>
+            <tr><td class="mono">9999900001</td><td class="mono">1111000022</td><td>सीता देवी</td><td>Lucknow</td><td>गोपालपुर</td><td><span class="badge token">TOKEN_PAID · awaiting selection</span></td></tr>
+            <tr><td class="mono">9999900002</td><td class="mono">1111000033</td><td>कृष्ण कुमार</td><td>Gorakhpur</td><td>कृष्णापुर</td><td><span class="badge selected">SELECTED · Pay Balance Now</span></td></tr>
+            <tr><td class="mono">9999900003</td><td class="mono">1111000044</td><td>अनिता शर्मा</td><td>Agra</td><td>हनुमानगढ़</td><td><span class="badge balance">BALANCE_PAID · awaiting install</span></td></tr>
+            <tr><td class="mono">9999900004</td><td class="mono">1111000055</td><td>हरि प्रसाद मौर्य</td><td>Prayagraj</td><td>देवरिया</td><td><span class="badge installed">INSTALLED · lifecycle complete</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid cols-2">
+        <div class="card tinted">
+          <div class="k">Officer login</div>
+          <div class="v">Any email · OTP <code>123456</code></div>
+          <div class="d">e.g. <code>officer.demo@up.gov.in</code> · lands on the State KPI Dashboard.</div>
+        </div>
+        <div class="card tinted">
+          <div class="k">Reset to clean state</div>
+          <div class="v"><code>npm run db:reset</code></div>
+          <div class="d">Wipes test data, re-seeds the 5 demo farmers in their canonical stages.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">5 / 18</div>
+  </section>
+
+  <!-- =================== 6 FARMER LOGIN SCREEN =================== -->
+  <section class="slide" data-slide="6">
+    <div class="brand-bar"></div>
+    <h2>Farmer Login · Mobile + OTP</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>What's on screen</h3>
+        <ul>
+          <li>Co-branded header — <b>Indian Bank</b> left, <b>UP Agriculture</b> emblem right</li>
+          <li><b>हिंदी / EN</b> toggle in the top-right (cookie-persisted)</li>
+          <li><b>Step 2 of 5</b> indicator — clear journey position</li>
+          <li>Big 44 px touch target for the mobile field; OTP step uses a 6-digit tabular input</li>
+          <li>Any 6-digit code is accepted in prototype mode (canonical: <code>123456</code>)</li>
+          <li>OTP body is logged to the dev sidebar — no real SMS gateway</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/03-farmer-otp.png" alt="Farmer OTP login">
+      </div>
+    </div>
+    <div class="slide-num">6 / 18</div>
+  </section>
+
+  <!-- =================== 7 FARMER LANDING (with hero + demo table) =================== -->
+  <section class="slide" data-slide="7">
+    <div class="brand-bar"></div>
+    <h2>Farmer Landing</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>Hero banner</h3>
+        <ul>
+          <li>Official PM-Kusum imagery with <b>Modi · solar panels · Bhārat Sarkār emblem</b></li>
+          <li>Orange "Apply Now" CTA + outline "Check Status"</li>
+          <li>Trust strip below: Secure Payments · Affordable Token · Quick Selection</li>
+          <li>Three action cards: Apply · Check Status · Important Notices</li>
+          <li>Demo credentials table visible right on the landing for easy logins</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/02-farmer-landing.png" alt="Farmer landing">
+      </div>
+    </div>
+    <div class="slide-num">7 / 18</div>
+  </section>
+
+  <!-- =================== 8 APPLY JOURNEY STORYBOARD =================== -->
+  <section class="slide" data-slide="8">
+    <div class="brand-bar"></div>
+    <h2>First Journey · Farmer Registration (Phase 1)</h2>
+    <p class="sub">5 steps end-to-end: instructions → OTP → Kisan Panjikaran lookup → declaration & pump selection → token payment → success.</p>
+    <div class="storyboard">
+      <div class="step">
+        <div class="num"><span>1</span> Instructions</div>
+        <div class="cap"><b>आवेदन से पहले — पढ़ें</b><span>8 eligibility bullets</span></div>
+        <div class="pic"><img src="screenshots/11-apply-instructions.png" alt="Apply instructions"></div>
+      </div>
+      <div class="step">
+        <div class="num"><span>2</span> Mobile OTP</div>
+        <div class="cap"><b>मोबाइल सत्यापन</b><span>10-digit number → 6-digit OTP</span></div>
+        <div class="pic"><img src="screenshots/03-farmer-otp.png" alt="OTP"></div>
+      </div>
+      <div class="step">
+        <div class="num"><span>3</span> Farmer ID</div>
+        <div class="cap"><b>किसान पंजीकरण</b><span>Lookup → name + father + village + block + district</span></div>
+        <div class="pic"><img src="screenshots/12-apply-details.png" alt="Details"></div>
+      </div>
+      <div class="step">
+        <div class="num"><span>4</span> Declaration + Pump</div>
+        <div class="cap"><b>घोषणा एवं पंप का चयन</b><span>Accept declaration · pick 1 of 9 SKUs</span></div>
+        <div class="pic"><img src="screenshots/13-apply-declaration.png" alt="Pump list"></div>
+      </div>
+      <div class="step">
+        <div class="num"><span>5</span> Pay → Success</div>
+        <div class="cap"><b>टोकन भुगतान सफल</b><span>SabPaisa / mock checkout · SMS sent</span></div>
+        <div class="pic"><img src="screenshots/15-apply-result-success.png" alt="Result success"></div>
+      </div>
+    </div>
+    <div class="slide-num">8 / 18</div>
+  </section>
+
+  <!-- =================== 9 PUMP LIST (DEDICATED) =================== -->
+  <section class="slide" data-slide="9">
+    <div class="brand-bar"></div>
+    <h2>Pump Selection · 9 Solar Pump SKUs</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>What the farmer chooses</h3>
+        <ul>
+          <li>9 active SKUs sorted by token amount</li>
+          <li>Each row: <b>Hindi label</b> + English label + <b>token amount</b> on right</li>
+          <li>Single-select radio · big touch targets (44 px)</li>
+          <li>Declaration checkbox <b>must be ticked</b> before booking</li>
+          <li>"बुकिंग करें" is disabled until both <b>pump + declaration</b> are set</li>
+        </ul>
+        <h3 style="margin-top:10px">SKU range</h3>
+        <ul>
+          <li>2 HP DC Surface — token <b>₹3,000</b> · balance ₹45,000</li>
+          <li>3 HP DC Submersible — token <b>₹5,000</b> · balance ₹75,000</li>
+          <li>5 HP AC Submersible — token <b>₹7,500</b> · balance ₹1,25,000</li>
+          <li>10 HP AC Submersible — token <b>₹12,500</b> · balance ₹2,25,000</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/13-apply-declaration.png" alt="Pump list with declaration">
+      </div>
+    </div>
+    <div class="slide-num">9 / 18</div>
+  </section>
+
+  <!-- =================== 10 OFFICER LOGIN =================== -->
+  <section class="slide" data-slide="10">
+    <div class="brand-bar"></div>
+    <h2>Officer Login · Email + OTP</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>Auth flow</h3>
+        <ul>
+          <li>Same OTP component as the farmer flow, set to <b>email</b> identity</li>
+          <li>Any email is accepted, OTP <code>123456</code> grants access</li>
+          <li>Verified email is stored in <code>kusum_officer</code> http-only cookie</li>
+          <li>The <code>(dash)</code> route group enforces auth — unauthed access redirects to login</li>
+          <li>Officer can issue refunds, edit selection, export reports — all gated by cookie</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/04-officer-login.png" alt="Officer login">
+      </div>
+    </div>
+    <div class="slide-num">10 / 18</div>
+  </section>
+
+  <!-- =================== 11 OFFICER DASHBOARD =================== -->
+  <section class="slide" data-slide="11">
+    <div class="brand-bar"></div>
+    <h2>Officer Dashboard · 13 KPI Tiles + Live SSE</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>Real-time monitoring</h3>
+        <ul>
+          <li><b>FY tabs:</b> 2022-23 · 2023-24 · 2024-25 · 2025-26</li>
+          <li><b>Row 1:</b> Target · Booking · Confirmed · Not Confirmed · Rem. Deposited</li>
+          <li><b>Row 2:</b> Rem. Not Deposited · DD Verified / Rejected / Pending · Co. Verified</li>
+          <li><b>Row 3:</b> Co. Rejected · Co. Pending · Installed Pump</li>
+          <li><b>Funnel chart:</b> Booked → Token → Balance → DD → Co. → Installed</li>
+          <li><b>Live Events panel:</b> SSE stream — every farmer action shows up in &lt; 2 s</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/05-officer-dashboard.png" alt="Officer dashboard">
+      </div>
+    </div>
+    <div class="slide-num">11 / 18</div>
+  </section>
+
+  <!-- =================== 12 OFFICER APPROVAL (FARMER REGISTER) =================== -->
+  <section class="slide" data-slide="12">
+    <div class="brand-bar"></div>
+    <h2>Officer Approval · Farmer Register</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>The approval moment</h3>
+        <ul>
+          <li>Every booking shown with <b>Status</b> + <b>Selection</b> badges</li>
+          <li>Per-row <b style="color:var(--upagri)">Select</b> / <b style="color:#b91c1c">Reject</b> buttons</li>
+          <li>Clicking <b>Select</b> calls <code>POST /api/bookings/selection</code> → cookie-auth required</li>
+          <li>Booking flips <code>selectionStatus = SELECTED</code> · farmer's status page now shows <b>"Pay Balance Now"</b></li>
+          <li>Clicking <b>Reject</b> sets <code>NOT_SELECTED</code> · candidate appears in the Refunds queue</li>
+          <li>Search + filter chips for FY, district, booking status</li>
+          <li>Devanagari farmer + village names render correctly</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/06-officer-farmers.png" alt="Officer farmer register with Select/Reject">
+      </div>
+    </div>
+    <div class="slide-num">12 / 18</div>
+  </section>
+
+  <!-- =================== 13 FARMER STATUS AFTER APPROVAL =================== -->
+  <section class="slide" data-slide="13">
+    <div class="brand-bar"></div>
+    <h2>Farmer Status · After Officer Approval</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>What the farmer sees</h3>
+        <ul>
+          <li>SELECTED badge shows alongside the existing Token Paid badge</li>
+          <li>Green callout: <b>"बधाई! आप चयनित हैं।"</b></li>
+          <li>Primary CTA: <b>शेष राशि का भुगतान</b> (Pay Balance Now)</li>
+          <li>Secondary CTA: <b>नकद चालान (इंडियन बैंक शाखा)</b> — for offline-inclusive farmers</li>
+          <li>Balance amount + pump details visible per booking card</li>
+          <li>Page is <code>force-dynamic</code> — always reflects the latest webhook update</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/09-farmer-status.png" alt="Farmer status">
+      </div>
+    </div>
+    <div class="slide-num">13 / 18</div>
+  </section>
+
+  <!-- =================== 14 REFUNDS =================== -->
+  <section class="slide" data-slide="14">
+    <div class="brand-bar"></div>
+    <h2>Refund Batch Workflow</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>For NOT_SELECTED bookings</h3>
+        <ul>
+          <li>Tab 1 — <b>Initiate:</b> multi-select rejected farmers</li>
+          <li>Sticky bottom bar shows running <b>count + total ₹</b></li>
+          <li>Confirmation modal before commit</li>
+          <li>API creates a <code>RefundBatch</code> row, transitions txns to <code>REFUND_INITIATED</code></li>
+          <li>3-second simulated processing — txns flip to <code>REFUNDED</code></li>
+          <li>Tab 2 — <b>History:</b> every batch with status, count, amount</li>
+          <li>SSE broadcasts both initiation and completion to all dashboards</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/07-officer-refunds.png" alt="Refunds">
+      </div>
+    </div>
+    <div class="slide-num">14 / 18</div>
+  </section>
+
+  <!-- =================== 15 DISTRICTS / PIVOT =================== -->
+  <section class="slide" data-slide="15">
+    <div class="brand-bar"></div>
+    <h2>District-wise View</h2>
+    <div class="shot-frame">
+      <div class="shot-side">
+        <h3>Drill-down hierarchy</h3>
+        <ul>
+          <li>75 UP districts, sortable on every column</li>
+          <li>Target · Booking · Confirmed · Rem. Dep. · DD V/R/P · Co. V/R/P · Installed</li>
+          <li>Click a district → block-level breakdown</li>
+          <li>Click a tile on the State Dashboard → drills filtered into this view</li>
+          <li>CSV exports preserve Devanagari (UTF-8 + BOM)</li>
+        </ul>
+      </div>
+      <div class="shot-img">
+        <img src="screenshots/08-officer-districts.png" alt="Districts">
+      </div>
+    </div>
+    <div class="slide-num">15 / 18</div>
+  </section>
+
+  <!-- =================== 16 SABPAISA PG · ALL PAYMENT MODES =================== -->
+  <section class="slide" data-slide="16">
+    <div class="brand-bar"></div>
+    <h2>SabPaisa Checkout · All Payment Modes</h2>
+    <p class="sub">Hosted, PCI-DSS-compliant checkout — UPI · Cards · Netbanking · Wallets · NEFT/RTGS · Cash Challan — all from a single integration.</p>
+    <div class="body-area" style="gap:14px">
+      <div class="phones">
+        <div class="phone">
+          <div class="pic"><img src="screenshots/18-pg-checkout.png" alt="All payment modes"></div>
+          <div class="cap"><b>Select Method</b>UPI · Cards · Netbanking · Wallets</div>
+        </div>
+        <div class="phone">
+          <div class="pic"><img src="screenshots/16-pg-modes.png" alt="UPI selected default"></div>
+          <div class="cap"><b>UPI Selected (Default)</b>UPI ID · QR Code · Apps</div>
+        </div>
+        <div class="phone">
+          <div class="pic"><img src="screenshots/17-pg-multilang.png" alt="UPI apps"></div>
+          <div class="cap"><b>UPI Apps</b>GPay · PhonePe · Paytm · BHIM</div>
+        </div>
+      </div>
+      <div class="grid cols-4" style="flex:0 0 auto">
+        <div class="card tinted"><div class="k">Security</div><div class="d">100% Secure · <b>PCI-DSS</b> · 256-bit SSL · Secured by SabPaisa</div></div>
+        <div class="card tinted"><div class="k">Modes Supported</div><div class="d">UPI · Cards · Netbanking · Wallets · NEFT · RTGS · Cash Challan</div></div>
+        <div class="card tinted"><div class="k">UPI Apps</div><div class="d">GPay · PhonePe · Paytm · BHIM · QR Code · UPI ID</div></div>
+        <div class="card tinted"><div class="k">Trust Indicators</div><div class="d">VISA · Mastercard · RuPay · Trusted Merchant badge · countdown timer</div></div>
+      </div>
+    </div>
+    <div class="slide-num">16 / 18</div>
+  </section>
+
+  <!-- =================== 17 MULTI-LANGUAGE CHECKOUT =================== -->
+  <section class="slide" data-slide="17">
+    <div class="brand-bar"></div>
+    <h2>Multi-language Checkout</h2>
+    <p class="sub">Built-in language switcher on the SabPaisa checkout — rural-India ready, every step localised before the farmer pays.</p>
+    <div class="body-area phone-hero">
+      <div class="hero-side">
+        <div class="card">
+          <div class="pill accent">Language Toggle</div>
+          <p style="margin:8px 0 0 0;font-size:13px;color:var(--ink);line-height:1.55">
+            Top-right <b>globe icon (मा/Aa)</b> on every checkout screen lets the farmer switch language without leaving the flow. Headings, payment-mode labels, security badges and button copy all re-render in the chosen script.
+          </p>
+        </div>
+        <div class="grid cols-2" style="gap:10px">
+          <div class="card tinted">
+            <div class="k">Languages Supported</div>
+            <div class="d">हिंदी · English · বাংলা · తెలుగు · தமிழ் · मराठी · ગુજરાતી · ਪੰਜਾਬੀ · ಕನ್ನಡ · മലയാളം · ଓଡ଼ିଆ</div>
+          </div>
+          <div class="card tinted">
+            <div class="k">Why it matters</div>
+            <div class="d">~70 % of PM-Kusum applicants are first-time digital-payment users. Native-script checkout reduces abandonment dramatically.</div>
+          </div>
+          <div class="card tinted">
+            <div class="k">Persistence</div>
+            <div class="d">Language choice carries from the farmer portal (hi/en toggle) through to the SabPaisa hosted page via a query parameter.</div>
+          </div>
+          <div class="card tinted">
+            <div class="k">UPI Inside</div>
+            <div class="d">Selecting UPI reveals every popular UPI app — GPay, PhonePe, Paytm, BHIM — plus QR + UPI-ID entry, in the same localised UI.</div>
+          </div>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:11px">Screenshot: SabPaisa hosted checkout · UPI Apps view · "मा" icon top-right is the language switcher.</p>
+      </div>
+      <div class="hero-phone">
+        <div class="pic"><img src="screenshots/17-pg-multilang.png" alt="Multi-language SabPaisa checkout — UPI Apps"></div>
+      </div>
+    </div>
+    <div class="slide-num">17 / 18</div>
+  </section>
+
+  <!-- =================== 18 MADHYA PRADESH KUSUM YOJNA =================== -->
+  <section class="slide" data-slide="18">
+    <div class="brand-bar"></div>
+    <h2>Madhya Pradesh · PM-Kusum Solar Pump Yojna</h2>
+    <p class="sub">मध्यप्रदेश में पी.एम. कुसुम योजना — Implemented by MP Urja Vikas Nigam (MPUVNL) under MNRE guidelines.</p>
+    <div class="body-area">
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="pill green">Component A</div>
+          <h3 style="margin:10px 0 4px 0;font-size:16px">Grid-connected Solar Plants</h3>
+          <p style="color:var(--muted);font-size:12px;line-height:1.55;margin:0">500 kW – 2 MW decentralised plants on barren/farm land. Power sold to DISCOM (MPPKVVCL / MPMKVVCL / MPPaKVVCL) at fixed tariff.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Component B</div>
+          <h3 style="margin:10px 0 4px 0;font-size:16px">Standalone Solar Pumps</h3>
+          <p style="color:var(--muted);font-size:12px;line-height:1.55;margin:0">Off-grid 3 HP – 10 HP solar pumps for unelectrified farms. <b>30 % Centre + 30 % State + 40 % Farmer</b> share (SC/ST get additional state top-up).</p>
+        </div>
+        <div class="card">
+          <div class="pill accent">Component C</div>
+          <h3 style="margin:10px 0 4px 0;font-size:16px">Feeder-level Solarisation</h3>
+          <p style="color:var(--muted);font-size:12px;line-height:1.55;margin:0">Solarisation of existing agricultural feeders &amp; individual grid-connected pumps. Daytime reliable power + surplus sale.</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px;margin:6px 0 6px 0;color:var(--brand)">Key numbers (MP allocation)</h3>
+      <div class="grid cols-4">
+        <div class="kpi"><div class="strip"></div><div class="body"><div class="label">Districts</div><div class="num">55</div></div></div>
+        <div class="kpi accent"><div class="strip"></div><div class="body"><div class="label">Pump Target (Comp-B)</div><div class="num">1,00,000</div></div></div>
+        <div class="kpi green"><div class="strip"></div><div class="body"><div class="label">Farmer Share</div><div class="num">40 %</div></div></div>
+        <div class="kpi yellow"><div class="strip"></div><div class="body"><div class="label">Pump Range</div><div class="num">3–10 HP</div></div></div>
+      </div>
+
+      <div class="grid cols-2" style="margin-top:6px">
+        <div class="card tinted">
+          <div class="k">Implementing Agency</div>
+          <div class="d"><b>MP Urja Vikas Nigam Ltd. (MPUVNL)</b> — nodal agency under New &amp; Renewable Energy Department, Govt. of MP. Online application via <code>cmsolarpump.mp.gov.in</code>.</div>
+        </div>
+        <div class="card tinted">
+          <div class="k">Eligibility</div>
+          <div class="d">Individual farmers, FPOs, water-user associations, panchayats &amp; cooperatives owning agricultural land in MP. Aadhaar + bank account + land record (Khasra) mandatory.</div>
+        </div>
+        <div class="card tinted">
+          <div class="k">Why MP needs it</div>
+          <div class="d">~70 % of MP farmers rely on diesel pumps; high diurnal grid load on agri feeders. Solar pumps cut diesel cost &amp; give reliable daytime irrigation in Malwa, Bundelkhand, Mahakoshal.</div>
+        </div>
+        <div class="card tinted">
+          <div class="k">Portal Re-use</div>
+          <div class="d">This Indian Bank × UP portal is <b>schema-agnostic</b> — switching to MP needs only district master + subsidy-split config + DISCOM logo swap. Same SabPaisa PG, same officer dashboard.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">18 / 18</div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button onclick="prev()">◀ Prev</button>
+  <span id="slidePos">1 / 14</span>
+  <button onclick="next()">Next ▶</button>
+  <span style="opacity:0.5;margin-left:8px">F11 fullscreen · Ctrl+P → save as PDF</span>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+    document.getElementById("slidePos").textContent = `${i+1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i+1}`);
+  }
+  function next(){ show(i + 1); }
+  function prev(){ show(i - 1); }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") next();
+    if (e.key === "ArrowLeft" || e.key === "PageUp") prev();
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+  });
+  // Allow #N deep-link
+  const hash = parseInt(location.hash.replace("#","")) || 1;
+  show(hash - 1);
+</script>
+</body>
+</html>

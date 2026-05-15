@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Farmer {
+  id          String   @id
+  name        String
+  fatherName  String?
+  mobile      String   @unique
+  district    String
+  block       String
+  village     String?
+  createdAt   DateTime @default(now())
+  bookings    Booking[]
+}
+
+model PumpSku {
+  code           String    @id
+  labelHi        String
+  labelEn        String
+  tokenAmount    Float
+  balanceAmount  Float
+  active         Boolean   @default(true)
+  bookings       Booking[]
+}
+
+model Booking {
+  id              String   @id @default(cuid())
+  farmerId        String
+  farmer          Farmer   @relation(fields: [farmerId], references: [id])
+  pumpSkuCode     String
+  pumpSku         PumpSku  @relation(fields: [pumpSkuCode], references: [code])
+  fy              String
+  status          String   @default("INITIATED")
+  selectionStatus String   @default("PENDING")
+  ddStatus        String   @default("NOT_APPLICABLE")
+  companyStatus   String   @default("NOT_APPLICABLE")
+  installedAt     DateTime?
+  createdAt       DateTime @default(now())
+  transactions    Transaction[]
+}
+
+model Transaction {
+  id                String   @id @default(cuid())
+  txnId             String   @unique
+  clientTxnId       String
+  bookingId         String
+  booking           Booking  @relation(fields: [bookingId], references: [id])
+  paymentCode       String
+  amount            Float
+  paymentMode       String
+  status            String
+  challanId         String?
+  challanValidity   DateTime?
+  bankRef           String?
+  initiatedAt       DateTime @default(now())
+  completedAt       DateTime?
+  fy                String
+  refundId          String?
+  refundAmount      Float?
+  refundInitiatedAt DateTime?
+  refundCompletedAt DateTime?
+  refundBatchId     String?
+}
+
+model RefundBatch {
+  id           String   @id @default(cuid())
+  initiatedBy  String
+  initiatedAt  DateTime @default(now())
+  totalCount   Int
+  totalAmount  Float
+  reasonCode   String
+  status       String
+}
+
+model DistrictTarget {
+  id        String @id @default(cuid())
+  district  String
+  fy        String
+  target    Int
+  @@unique([district, fy])
+}
+
+model Otp {
+  id        String   @id @default(cuid())
+  identity  String
+  code      String
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
